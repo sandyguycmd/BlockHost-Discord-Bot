@@ -19,8 +19,8 @@ const TOKEN = process.env.BOT_TOKEN;
 const CLIENT_ID = process.env.CLIENT_ID;
 const GUILD_ID = process.env.GUILD_ID;
 
-const WELCOME_CHANNEL_ID = "YOUR_WELCOME_CHANNEL_ID";
-const SUPPORT_ROLE_ID = "YOUR_SUPPORT_ROLE_ID";
+const WELCOME_CHANNEL_ID = "1582290704695296053";
+const SUPPORT_ROLE_ID = "1582292641444536380";
 
 // ==========================================
 // CLIENT
