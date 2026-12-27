@@ -1,4 +1,3 @@
-
 const {
     Client,
     GatewayIntentBits,
@@ -21,6 +20,13 @@ const GUILD_ID = process.env.GUILD_ID;
 
 const WELCOME_CHANNEL_ID = "1582290704695296053";
 const SUPPORT_ROLE_ID = "1582292641444536380";
+
+// Check configuration
+if (!TOKEN || !CLIENT_ID || !GUILD_ID) {
+    throw new Error(
+        "Missing BOT_TOKEN, CLIENT_ID or GUILD_ID environment variable."
+    );
+}
 
 // ==========================================
 // CLIENT
@@ -174,10 +180,7 @@ async function registerCommands() {
         .setToken(TOKEN);
 
     await rest.put(
-        Routes.applicationGuildCommands(
-            CLIENT_ID,
-            GUILD_ID
-        ),
+        Routes.applicationGuildCommands(CLIENT_ID, GUILD_ID),
         { body: commands }
     );
 
@@ -254,7 +257,7 @@ client.on(Events.InteractionCreate, async interaction => {
                 .addFields(
                     {
                         name: "Community",
-                        value: "`/welcome` is configured automatically"
+                        value: "Automatic welcome messages"
                     },
                     {
                         name: "Moderation",
@@ -347,16 +350,10 @@ client.on(Events.InteractionCreate, async interaction => {
             const user = interaction.options.getUser("user");
             const reason = interaction.options.getString("reason");
 
-            if (user.id === interaction.user.id) {
+            if (user.id === interaction.user.id ||
+                user.id === client.user.id) {
                 return interaction.reply({
-                    content: "You cannot warn yourself.",
-                    ephemeral: true
-                });
-            }
-
-            if (user.id === client.user.id) {
-                return interaction.reply({
-                    content: "You cannot warn the bot.",
+                    content: "You cannot warn yourself or the bot.",
                     ephemeral: true
                 });
             }
@@ -366,7 +363,7 @@ client.on(Events.InteractionCreate, async interaction => {
                     `You received a warning in ${guild.name}.\nReason: ${reason}`
                 );
             } catch {
-                // User may have DMs disabled.
+                // DMs may be disabled.
             }
 
             return interaction.reply({
@@ -522,19 +519,16 @@ client.on(Events.InteractionCreate, async interaction => {
                         PermissionFlagsBits.ManageChannels,
                         PermissionFlagsBits.ReadMessageHistory
                     ]
-                }
-            ];
-
-            if (SUPPORT_ROLE_ID !== "YOUR_SUPPORT_ROLE_ID") {
-                overwrites.push({
+                },
+                {
                     id: SUPPORT_ROLE_ID,
                     allow: [
                         PermissionFlagsBits.ViewChannel,
                         PermissionFlagsBits.SendMessages,
                         PermissionFlagsBits.ReadMessageHistory
                     ]
-                });
-            }
+                }
+            ];
 
             const ticket = await guild.channels.create({
                 name: `ticket-${interaction.user.username}`
@@ -577,8 +571,7 @@ client.on(Events.InteractionCreate, async interaction => {
 
             const isOwner = interaction.user.id === ownerId;
 
-            const isSupport = SUPPORT_ROLE_ID !== "YOUR_SUPPORT_ROLE_ID"
-                && member.roles.cache.has(SUPPORT_ROLE_ID);
+            const isSupport = member.roles.cache.has(SUPPORT_ROLE_ID);
 
             const isAdmin = interaction.memberPermissions?.has(
                 PermissionFlagsBits.ManageChannels
@@ -630,4 +623,10 @@ client.on(Events.Error, error => {
     console.error("Discord client error:", error);
 });
 
-// ===================================
+// ==========================================
+// LOGIN
+// ==========================================
+
+client.login(TOKEN).catch(error => {
+    console.error("Bot login failed:", error);
+});
